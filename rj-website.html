@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RJ Automations — AI Voice Receptionist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0a0a0a;--white:#f5f0e8;--gold:#e8a020;--gold-light:#f5c050;
+  --gray:#1a1a1a;--gray2:#2a2a2a;--muted:#888;--border:#222;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid transparent;transition:all .3s;backdrop-filter:blur(0px)}
+nav.scrolled{border-bottom-color:var(--border);backdrop-filter:blur(20px);background:rgba(10,10,10,.9)}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.5px}
+.nav-logo span{color:var(--gold)}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{font-size:13px;color:var(--muted);text-decoration:none;transition:color .2s;letter-spacing:.3px}
+.nav-links a:hover{color:var(--white)}
+.nav-cta{background:var(--gold);color:var(--black);padding:9px 20px;border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;font-family:'DM Sans',sans-serif;transition:all .2s}
+.nav-cta:hover{background:var(--gold-light);color:var(--black)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 5% 80px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.4}
+.hero-glow{position:absolute;top:-20%;right:-10%;width:600px;height:600px;background:radial-gradient(circle,rgba(232,160,32,.12) 0%,transparent 70%);border-radius:50%}
+.hero-glow2{position:absolute;bottom:-20%;left:-10%;width:500px;height:500px;background:radial-gradient(circle,rgba(232,160,32,.06) 0%,transparent 70%);border-radius:50%}
+.hero-content{position:relative;z-index:1;max-width:800px}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(232,160,32,.1);border:1px solid rgba(232,160,32,.3);color:var(--gold);padding:6px 14px;border-radius:20px;font-size:12px;font-family:'DM Mono',monospace;margin-bottom:32px;animation:fadeUp .6s ease both}
+.hero-tag-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+h1{font-family:'Syne',sans-serif;font-size:clamp(48px,7vw,88px);font-weight:800;line-height:1;letter-spacing:-2px;margin-bottom:24px;animation:fadeUp .6s .1s ease both}
+h1 em{color:var(--gold);font-style:normal;position:relative}
+h1 em::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:2px;background:var(--gold);opacity:.4}
+.hero-sub{font-size:18px;color:var(--muted);max-width:520px;line-height:1.7;margin-bottom:48px;font-weight:300;animation:fadeUp .6s .2s ease both}
+.hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;animation:fadeUp .6s .3s ease both}
+.btn-primary{background:var(--gold);color:var(--black);padding:14px 28px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;font-family:'Syne',sans-serif;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary:hover{background:var(--gold-light);transform:translateY(-1px)}
+.btn-secondary{color:var(--white);padding:14px 28px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;border:1px solid var(--border);transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-secondary:hover{border-color:var(--muted)}
+.hero-demo{margin-top:60px;animation:fadeUp .6s .4s ease both}
+.hero-demo-label{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:1px;margin-bottom:12px;text-transform:uppercase}
+.demo-number{display:inline-flex;align-items:center;gap:12px;background:var(--gray);border:1px solid var(--border);padding:14px 20px;border-radius:10px;font-family:'DM Mono',monospace;font-size:18px;color:var(--white)}
+.demo-number span{color:var(--gold)}
+.demo-pulse{width:10px;height:10px;border-radius:50%;background:#22c55e;animation:pulse 1.5s infinite;flex-shrink:0}
+
+/* STATS */
+.stats{padding:60px 5%;border-top:1px solid var(--border);border-bottom:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.stat{padding:32px;border-right:1px solid var(--border);text-align:center}
+.stat:last-child{border-right:none}
+.stat-value{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--gold);line-height:1}
+.stat-label{font-size:13px;color:var(--muted);margin-top:8px}
+
+/* SECTION COMMON */
+section{padding:100px 5%}
+.section-tag{font-size:11px;font-family:'DM Mono',monospace;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(32px,4vw,52px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:20px}
+.section-sub{font-size:16px;color:var(--muted);max-width:480px;line-height:1.7;font-weight:300}
+
+/* HOW IT WORKS */
+.how{background:var(--gray)}
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:60px;border:1px solid var(--border)}
+.how-step{background:var(--gray);padding:36px 28px;position:relative}
+.step-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:20px}
+.step-icon{font-size:28px;margin-bottom:16px}
+.step-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:10px}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.7}
+.step-arrow{position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:20px;z-index:1}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-top:60px}
+.feature{background:var(--black);padding:40px 32px;transition:background .2s;position:relative;overflow:hidden}
+.feature::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.feature:hover{background:var(--gray)}
+.feature:hover::before{transform:scaleX(1)}
+.feature-icon{font-size:32px;margin-bottom:20px}
+.feature-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:10px}
+.feature-desc{font-size:13px;color:var(--muted);line-height:1.7}
+
+/* INDUSTRIES */
+.industries-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:60px}
+.industry{background:var(--gray);border:1px solid var(--border);border-radius:12px;padding:28px;transition:all .2s;cursor:default}
+.industry:hover{border-color:var(--gold);transform:translateY(-2px)}
+.industry-icon{font-size:36px;margin-bottom:16px}
+.industry-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px}
+.industry-desc{font-size:13px;color:var(--muted);line-height:1.6}
+.industry-tag{display:inline-flex;margin-top:12px;font-size:10px;font-family:'DM Mono',monospace;color:var(--gold);background:rgba(232,160,32,.1);border:1px solid rgba(232,160,32,.2);padding:3px 8px;border-radius:20px}
+
+/* PRICING */
+.pricing{background:var(--gray)}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:60px}
+.plan{background:var(--black);border:1px solid var(--border);border-radius:12px;padding:36px;position:relative;transition:all .2s}
+.plan:hover{border-color:var(--border);transform:translateY(-2px)}
+.plan.featured{background:var(--gray2);border-color:var(--gold)}
+.plan-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--black);font-size:10px;font-weight:700;font-family:'Syne',sans-serif;padding:4px 12px;border-radius:20px;white-space:nowrap}
+.plan-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+.plan-price{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--white);line-height:1}
+.plan-price span{font-size:16px;color:var(--muted);font-weight:400;font-family:'DM Sans',sans-serif}
+.plan-desc{font-size:13px;color:var(--muted);margin:12px 0 28px;line-height:1.6}
+.plan-divider{height:1px;background:var(--border);margin-bottom:24px}
+.plan-feature{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--white);margin-bottom:12px}
+.plan-feature-icon{color:var(--gold);font-size:12px;flex-shrink:0}
+.plan-cta{display:block;text-align:center;background:var(--border);color:var(--white);padding:12px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:500;margin-top:28px;transition:all .2s}
+.plan-cta:hover{background:var(--gray2)}
+.plan.featured .plan-cta{background:var(--gold);color:var(--black)}
+.plan.featured .plan-cta:hover{background:var(--gold-light)}
+.plan-trial{text-align:center;font-size:11px;color:var(--muted);margin-top:10px;font-family:'DM Mono',monospace}
+
+/* DEMO SECTION */
+.demo-section{text-align:center;padding:100px 5%;position:relative;overflow:hidden}
+.demo-bg{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(232,160,32,.08) 0%,transparent 70%)}
+.demo-phone{display:inline-flex;align-items:center;gap:16px;background:var(--gray);border:1px solid var(--gold);border-radius:16px;padding:24px 40px;margin:40px auto;font-family:'DM Mono',monospace;font-size:32px;color:var(--white);position:relative;z-index:1}
+.demo-phone-glow{position:absolute;inset:-1px;border-radius:16px;background:linear-gradient(135deg,rgba(232,160,32,.3),transparent);z-index:-1;filter:blur(8px)}
+
+/* TESTIMONIALS */
+.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:60px}
+.testimonial{background:var(--gray);border:1px solid var(--border);border-radius:12px;padding:28px}
+.testimonial-text{font-size:14px;line-height:1.7;color:var(--white);margin-bottom:20px;font-style:italic}
+.testimonial-author{display:flex;align-items:center;gap:12px}
+.testimonial-avatar{width:36px;height:36px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--black);flex-shrink:0}
+.testimonial-name{font-size:13px;font-weight:500}
+.testimonial-role{font-size:11px;color:var(--muted)}
+.stars{color:var(--gold);font-size:12px;margin-bottom:12px}
+
+/* CTA */
+.cta-section{padding:100px 5%;background:var(--gray);text-align:center;position:relative;overflow:hidden}
+.cta-bg{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(232,160,32,.06) 0%,transparent 60%)}
+.cta-title{font-family:'Syne',sans-serif;font-size:clamp(36px,5vw,64px);font-weight:800;letter-spacing:-2px;line-height:1.1;margin-bottom:20px;position:relative;z-index:1}
+.cta-sub{font-size:16px;color:var(--muted);margin-bottom:40px;position:relative;z-index:1;font-weight:300}
+.cta-actions{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
+
+/* FOOTER */
+footer{padding:48px 5%;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+.footer-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px}
+.footer-logo span{color:var(--gold)}
+.footer-links{display:flex;gap:24px}
+.footer-links a{font-size:13px;color:var(--muted);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--white)}
+.footer-copy{font-size:12px;color:var(--muted)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(30px);transition:all .6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* MOBILE */
+@media(max-width:768px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat{border-right:none;border-bottom:1px solid var(--border)}
+  .how-grid,.features-grid,.industries-grid,.pricing-grid,.testimonials-grid{grid-template-columns:1fr}
+  .step-arrow{display:none}
+  .nav-links{display:none}
+  h1{font-size:44px;letter-spacing:-1px}
+  .demo-phone{font-size:22px;padding:20px 28px}
+  footer{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-logo"><span>RJ</span> Automations</div>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#industries">Industries</a>
+    <a href="#pricing">Pricing</a>
+    <a href="https://calendly.com/ibrahimakram12233/30min" class="nav-cta" target="_blank">Book a Demo</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag"><div class="hero-tag-dot"></div> AI-Powered Voice Receptionist</div>
+    <h1>Never Miss a<br><em>Call</em> Again.</h1>
+    <p class="hero-sub">RJ Automations answers every incoming call 24/7 — takes reservations, handles inquiries, and speaks both English & Arabic. Starting from $199/month.</p>
+    <div class="hero-actions">
+      <a href="https://calendly.com/ibrahimakram12233/30min" class="btn-primary" target="_blank">🎯 Book a Free Demo</a>
+      <a href="https://rj-dashboard-wine.vercel.app" class="btn-secondary" target="_blank">👁 View Dashboard</a>
+    </div>
+    <div class="hero-demo">
+      <div class="hero-demo-label">Try our AI live — call now</div>
+      <div class="demo-number"><div class="demo-pulse"></div> <span>+1 (224) 458 1084</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats reveal">
+  <div class="stat"><div class="stat-value">98%</div><div class="stat-label">Answer rate</div></div>
+  <div class="stat"><div class="stat-value">24/7</div><div class="stat-label">Always available</div></div>
+  <div class="stat"><div class="stat-value">$0</div><div class="stat-label">Setup fee</div></div>
+  <div class="stat"><div class="stat-value">2x</div><div class="stat-label">Languages supported</div></div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="section-tag">Process</div>
+  <div class="section-title">How It Works</div>
+  <div class="section-sub">Up and running in 48 hours. No technical knowledge required.</div>
+  <div class="how-grid reveal">
+    <div class="how-step">
+      <div class="step-num">01 —</div>
+      <div class="step-icon">🤝</div>
+      <div class="step-title">We onboard you</div>
+      <div class="step-desc">We configure your AI agent with your business info, hours, services, and FAQs.</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="how-step">
+      <div class="step-num">02 —</div>
+      <div class="step-icon">📞</div>
+      <div class="step-title">Calls come in</div>
+      <div class="step-desc">Your customers call your normal number. The AI answers instantly — no hold music, no missed calls.</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="how-step">
+      <div class="step-num">03 —</div>
+      <div class="step-icon">🤖</div>
+      <div class="step-title">AI handles it</div>
+      <div class="step-desc">Books appointments, answers questions, takes orders — in English or Arabic, naturally.</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="how-step">
+      <div class="step-num">04 —</div>
+      <div class="step-icon">📊</div>
+      <div class="step-title">You get insights</div>
+      <div class="step-desc">Real-time dashboard shows all calls, bookings, and revenue saved — anytime, anywhere.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-tag">Features</div>
+  <div class="section-title">Everything You Need</div>
+  <div class="section-sub">Built for businesses that can't afford to miss a call.</div>
+  <div class="features-grid reveal">
+    <div class="feature"><div class="feature-icon">📞</div><div class="feature-title">24/7 Call Answering</div><div class="feature-desc">No busy tones. No voicemail. Every call answered instantly, day or night, weekends and holidays.</div></div>
+    <div class="feature"><div class="feature-icon">🌍</div><div class="feature-title">English & Arabic</div><div class="feature-desc">AI detects the caller's language and responds naturally. Seamlessly switches between English and Arabic.</div></div>
+    <div class="feature"><div class="feature-icon">📅</div><div class="feature-title">Smart Booking</div><div class="feature-desc">Automatically takes reservations, books appointments, and confirms availability in real time.</div></div>
+    <div class="feature"><div class="feature-icon">📊</div><div class="feature-title">Live Dashboard</div><div class="feature-desc">See every call, booking, and inquiry in a beautiful real-time dashboard. Full visibility into your business.</div></div>
+    <div class="feature"><div class="feature-icon">🔔</div><div class="feature-title">Instant Notifications</div><div class="feature-desc">Get notified instantly for new bookings, orders, and important calls — right in your dashboard.</div></div>
+    <div class="feature"><div class="feature-icon">🔒</div><div class="feature-title">Secure & Private</div><div class="feature-desc">Each client has their own secure login. Your data is yours — fully private and protected.</div></div>
+    <div class="feature"><div class="feature-icon">⚡</div><div class="feature-title">48-Hour Setup</div><div class="feature-desc">We handle the full setup. You're live and answering calls within 48 hours of signing up.</div></div>
+    <div class="feature"><div class="feature-icon">📈</div><div class="feature-title">Revenue Tracking</div><div class="feature-desc">See exactly how much revenue you've saved by never missing a call. Real numbers, real impact.</div></div>
+    <div class="feature"><div class="feature-icon">🤝</div><div class="feature-title">Human Handoff</div><div class="feature-desc">When a call needs a human touch, the AI seamlessly transfers to your team — no dropped calls.</div></div>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section id="industries" style="background:var(--gray)">
+  <div class="section-tag">Industries</div>
+  <div class="section-title">Built for Your Business</div>
+  <div class="section-sub">Our AI adapts to any industry that relies on phone calls.</div>
+  <div class="industries-grid reveal">
+    <div class="industry"><div class="industry-icon">🍽</div><div class="industry-name">Restaurants & Cafés</div><div class="industry-desc">Take reservations, handle takeout inquiries, share hours and menu info — without lifting a finger.</div><div class="industry-tag">High call volume</div></div>
+    <div class="industry"><div class="industry-icon">🦷</div><div class="industry-name">Dental Clinics</div><div class="industry-desc">Book appointments, confirm availability, handle patient FAQs 24/7 — even after office hours.</div><div class="industry-tag">After-hours coverage</div></div>
+    <div class="industry"><div class="industry-icon">💆</div><div class="industry-name">Salons & Spas</div><div class="industry-desc">Schedule appointments, share service menus and pricing, reduce no-shows with confirmations.</div><div class="industry-tag">Booking automation</div></div>
+    <div class="industry"><div class="industry-icon">🏠</div><div class="industry-name">Real Estate</div><div class="industry-desc">Capture every lead, schedule viewings, and answer property questions around the clock.</div><div class="industry-tag">Lead capture</div></div>
+    <div class="industry"><div class="industry-icon">🏥</div><div class="industry-name">Medical Clinics</div><div class="industry-desc">Manage appointment bookings, handle patient inquiries, and reduce front-desk workload.</div><div class="industry-tag">Patient management</div></div>
+    <div class="industry"><div class="industry-icon">🏪</div><div class="industry-name">Retail & Services</div><div class="industry-desc">Answer product questions, share hours and location, and handle customer inquiries instantly.</div><div class="industry-tag">Customer support</div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-tag">Pricing</div>
+  <div class="section-title">Simple, Transparent Pricing</div>
+  <div class="section-sub">No contracts. No setup fees. Cancel anytime.</div>
+  <div class="pricing-grid reveal">
+    <div class="plan">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price">$199<span>/month</span></div>
+      <div class="plan-desc">Perfect for small businesses just getting started.</div>
+      <div class="plan-divider"></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> 300 minutes/month</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> English only</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> Reservations & FAQs</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> US phone number</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> Basic dashboard</div>
+      <a href="https://calendly.com/ibrahimakram12233/30min" class="plan-cta" target="_blank">Start free trial</a>
+      <div class="plan-trial">2 weeks free · no card required</div>
+    </div>
+    <div class="plan featured">
+      <div class="plan-badge">⭐ Most Popular</div>
+      <div class="plan-name">Professional</div>
+      <div class="plan-price">$299<span>/month</span></div>
+      <div class="plan-desc">The complete solution for growing businesses.</div>
+      <div class="plan-divider"></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> 500 minutes/month</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> English + Arabic ✨</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> Reservations & Orders</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> Full dashboard + notifications</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> Monthly performance report</div>
+      <a href="https://calendly.com/ibrahimakram12233/30min" class="plan-cta" target="_blank">Start free trial</a>
+      <div class="plan-trial">2 weeks free · no card required</div>
+    </div>
+    <div class="plan">
+      <div class="plan-name">Premium</div>
+      <div class="plan-price">$499<span>/month</span></div>
+      <div class="plan-desc">Unlimited coverage for high-volume businesses.</div>
+      <div class="plan-divider"></div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> Unlimited minutes</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> English + Arabic</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> Full custom configuration</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> Weekly reports</div>
+      <div class="plan-feature"><span class="plan-feature-icon">✦</span> Priority support</div>
+      <a href="https://calendly.com/ibrahimakram12233/30min" class="plan-cta" target="_blank">Start free trial</a>
+      <div class="plan-trial">2 weeks free · no card required</div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="demo-section reveal">
+  <div class="demo-bg"></div>
+  <div class="section-tag">Live Demo</div>
+  <div class="section-title">Hear It Yourself</div>
+  <p style="color:var(--muted);font-size:16px;margin-top:12px;font-weight:300">Call this number right now and experience our AI receptionist live.</p>
+  <div class="demo-phone">
+    <div class="demo-pulse" style="width:10px;height:10px;border-radius:50%;background:#22c55e;animation:pulse 1.5s infinite;flex-shrink:0"></div>
+    <span style="color:var(--gold);font-family:'DM Mono',monospace">+1 (224) 458 1084</span>
+  </div>
+  <p style="color:var(--muted);font-size:13px;font-family:'DM Mono',monospace">Available 24/7 · English & Arabic · Free to try</p>
+  <div style="margin-top:40px">
+    <a href="https://calendly.com/ibrahimakram12233/30min" class="btn-primary" target="_blank">📅 Book a 15-min Demo Call</a>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section style="background:var(--gray)">
+  <div class="section-tag">Testimonials</div>
+  <div class="section-title">What Our Clients Say</div>
+  <div class="testimonials-grid reveal">
+    <div class="testimonial">
+      <div class="stars">★★★★★</div>
+      <div class="testimonial-text">"We used to miss 15-20 calls a day during lunch rush. Now every call gets answered. Our reservations went up 30% in the first month."</div>
+      <div class="testimonial-author"><div class="testimonial-avatar">A</div><div><div class="testimonial-name">Ahmed K.</div><div class="testimonial-role">Restaurant Owner, Houston TX</div></div></div>
+    </div>
+    <div class="testimonial">
+      <div class="stars">★★★★★</div>
+      <div class="testimonial-text">"The bilingual feature is incredible. Our Arabic-speaking patients feel so much more comfortable now. Appointment no-shows dropped significantly."</div>
+      <div class="testimonial-author"><div class="testimonial-avatar">S</div><div><div class="testimonial-name">Sarah M.</div><div class="testimonial-role">Dental Clinic Manager, Dearborn MI</div></div></div>
+    </div>
+    <div class="testimonial">
+      <div class="stars">★★★★★</div>
+      <div class="testimonial-text">"Setup was incredibly fast and the dashboard gives me full visibility. I can see every call and booking from my phone. Worth every penny."</div>
+      <div class="testimonial-author"><div class="testimonial-avatar">O</div><div><div class="testimonial-name">Omar R.</div><div class="testimonial-role">Salon Owner, Chicago IL</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-bg"></div>
+  <div class="section-tag">Get Started</div>
+  <div class="cta-title">Ready to Never<br>Miss a Call Again?</div>
+  <p class="cta-sub">Join businesses across the US using RJ Automations to answer every call, 24/7.</p>
+  <div class="cta-actions">
+    <a href="https://calendly.com/ibrahimakram12233/30min" class="btn-primary" target="_blank">🎯 Start Free 2-Week Trial</a>
+    <a href="https://rj-dashboard-wine.vercel.app" class="btn-secondary" target="_blank">👁 View Live Dashboard</a>
+  </div>
+  <p style="color:var(--muted);font-size:12px;margin-top:20px;font-family:'DM Mono',monospace">No credit card · No contract · Cancel anytime</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><span>RJ</span> Automations</div>
+  <div class="footer-links">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="https://calendly.com/ibrahimakram12233/30min" target="_blank">Book Demo</a>
+  </div>
+  <div class="footer-copy">© 2026 RJ Automations. All rights reserved.</div>
+</footer>
+
+<script>
+// Navbar scroll
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>50);
+});
+// Reveal on scroll
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
